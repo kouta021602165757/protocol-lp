@@ -1,0 +1,492 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTOCOL – 1億円以上の大型調達を設計する</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0d0d;
+    color: #f0ece4;
+    font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 68px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: #0d0d0d;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo { font-size: 20px; font-weight: 900; letter-spacing: 0.05em; color: #fff; }
+  .nav-logo span { color: #f97316; }
+  .nav-badge {
+    background: transparent;
+    border: 1px solid rgba(249,115,22,0.5);
+    color: #f97316;
+    font-size: 12px; font-weight: 600;
+    padding: 6px 16px; border-radius: 999px; letter-spacing: 0.04em;
+  }
+  .nav-cta {
+    background: #f97316; color: #fff; font-weight: 700; font-size: 14px;
+    padding: 10px 28px; border-radius: 6px; text-decoration: none; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: #ea6c0a; }
+
+  /* HERO */
+  .hero {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    max-width: 1280px; margin: 0 auto; padding: 80px 48px;
+    align-items: center; min-height: calc(100vh - 68px);
+  }
+  .hero-left { display: flex; flex-direction: column; gap: 28px; }
+  .hero-label { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: #f97316; }
+  .hero-label::before { content: ''; display: block; width: 28px; height: 2px; background: #f97316; }
+  .hero-title { font-size: clamp(44px, 6vw, 72px); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; color: #fff; }
+  .hero-title .orange { color: #f97316; }
+  .hero-desc { font-size: 15px; color: #9b9488; line-height: 1.85; max-width: 420px; }
+  .hero-cta {
+    display: inline-block; background: #f97316; color: #fff; font-weight: 700; font-size: 15px;
+    padding: 18px 40px; border-radius: 8px; text-decoration: none; width: fit-content;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .hero-cta:hover { background: #ea6c0a; transform: translateY(-1px); }
+  .hero-stats { display: flex; gap: 40px; padding-top: 12px; }
+  .stat-num { font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.02em; }
+  .stat-num .orange { color: #f97316; }
+  .stat-label { font-size: 11px; color: #6b6560; margin-top: 2px; letter-spacing: 0.04em; }
+
+  /* DASHBOARD */
+  .dashboard {
+    background: #161616; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 20px;
+  }
+  .dashboard-label { font-size: 11px; color: #6b6560; letter-spacing: 0.1em; margin-bottom: 6px; }
+
+  /* TABS */
+  .tab-list { display: flex; flex-direction: column; gap: 8px; }
+  .tab-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-radius: 8px; border: 1px solid transparent;
+    cursor: pointer; transition: all 0.2s; background: transparent; width: 100%; text-align: left;
+  }
+  .tab-item.active { background: rgba(249,115,22,0.08); border-color: rgba(249,115,22,0.3); }
+  .tab-item:not(.active):hover { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.06); }
+  .tab-name { font-size: 15px; font-weight: 700; color: #fff; }
+  .tab-badge { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; }
+  .badge-orange { background: #f97316; color: #fff; }
+  .badge-purple { background: #7c3aed; color: #fff; }
+  .badge-green  { background: #059669; color: #fff; }
+  .divider { height: 1px; background: rgba(255,255,255,0.07); }
+
+  /* PANELS */
+  .panel { display: none; flex-direction: column; gap: 16px; }
+  .panel.active { display: flex; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; }
+  .panel-title { font-size: 15px; font-weight: 700; color: #fff; }
+  .panel-service { font-size: 12px; color: #6b6560; }
+  .panel-body { background: #0d0d0d; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 20px; }
+  .panel-desc { font-size: 14px; color: #c5bfb6; line-height: 1.75; margin-bottom: 12px; }
+  .panel-meta { font-size: 11px; color: #6b6560; margin-bottom: 16px; }
+  .panel-btn {
+    display: inline-block; background: #f97316; color: #fff; font-weight: 700; font-size: 13px;
+    padding: 12px 24px; border-radius: 6px; text-decoration: none; transition: background 0.2s;
+  }
+  .panel-btn:hover { background: #ea6c0a; }
+  .panel-ai { background: #111; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px 20px; }
+  .panel-ai-label { font-size: 10px; color: #6b6560; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .panel-ai-text { font-size: 13px; color: #9b9488; line-height: 1.7; }
+
+  /* HOW IT WORKS */
+  .how-section { background:#111; padding:120px 80px 80px; box-sizing:border-box; }
+  .how-inner { max-width:1280px; margin:0 auto; }
+  .how-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .how-card { background:#1a1a1a; border-radius:12px; padding:40px 32px; }
+
+  /* WHY PROTOCOL */
+  .why-section { background:#0d0d0d; padding:120px 80px; box-sizing:border-box; }
+  .why-inner { max-width:1280px; margin:0 auto; }
+  .why-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  .why-card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:16px; padding:40px; }
+
+  /* PROCESS */
+  .process-section { background:#111; padding:120px 80px; box-sizing:border-box; }
+  .process-inner { max-width:880px; margin:0 auto; }
+  .process-step { display:flex; gap:40px; align-items:flex-start; margin-bottom:40px; }
+  .process-step:last-child { margin-bottom:0; }
+  .step-circle-orange { flex-shrink:0; width:64px; height:64px; background:#f97316; border-radius:50%; display:flex; align-items:center; justify-content:center; z-index:1; position:relative; box-shadow:0 0 0 6px rgba(249,115,22,0.12); }
+  .step-circle-border { flex-shrink:0; width:64px; height:64px; background:#1a1a1a; border:2px solid #f97316; border-radius:50%; display:flex; align-items:center; justify-content:center; z-index:1; position:relative; box-shadow:0 0 0 6px rgba(249,115,22,0.08); }
+  .step-circle-close { flex-shrink:0; width:64px; height:64px; background:#f97316; border-radius:50%; display:flex; align-items:center; justify-content:center; z-index:1; position:relative; box-shadow:0 0 28px rgba(249,115,22,0.45); }
+  .step-body { flex:1; background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:28px 32px; margin-top:10px; }
+  .step-body-highlight { flex:1; background:#1a1a1a; border:1px solid #f97316; border-radius:12px; padding:28px 32px; margin-top:10px; position:relative; overflow:hidden; }
+
+  /* CTA */
+  .cta-section { background:#111; padding:140px 80px; box-sizing:border-box; text-align:center; position:relative; overflow:hidden; }
+
+  /* FOOTER */
+  .footer { background:#0a0a0a; border-top:1px solid #1a1a1a; padding:32px 80px; text-align:center; box-sizing:border-box; }
+
+  /* ============================================
+     📱 MOBILE RESPONSIVE
+  ============================================ */
+  @media (max-width: 768px) {
+
+    /* NAV */
+    nav {
+      padding: 0 20px;
+      height: auto;
+      min-height: 56px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+    .nav-badge { display: none; }
+    .nav-cta { font-size: 13px; padding: 8px 18px; }
+
+    /* HERO */
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 48px 20px 40px;
+      min-height: auto;
+      gap: 40px;
+    }
+    .hero-title { font-size: clamp(38px, 10vw, 52px); }
+    .hero-stats { flex-wrap: wrap; gap: 24px; }
+    .stat-num { font-size: 22px; }
+
+    /* DASHBOARD */
+    .dashboard { padding: 20px; gap: 16px; }
+    .tab-name { font-size: 13px; }
+    .tab-item { padding: 12px 14px; }
+    .panel-btn { font-size: 12px; padding: 10px 18px; word-break: break-all; }
+
+    /* HOW IT WORKS */
+    .how-section { padding: 64px 20px 48px; }
+    .how-grid { grid-template-columns: 1fr; gap: 16px; }
+    .how-card { padding: 28px 24px; }
+
+    /* WHY PROTOCOL */
+    .why-section { padding: 64px 20px; }
+    .why-grid { grid-template-columns: 1fr; gap: 16px; }
+    .why-card { padding: 28px 24px; }
+
+    /* PROCESS */
+    .process-section { padding: 64px 20px; }
+    .process-step { gap: 20px; }
+    .step-circle-orange,
+    .step-circle-border,
+    .step-circle-close { width: 48px; height: 48px; flex-shrink: 0; }
+    .step-body,
+    .step-body-highlight { padding: 20px; margin-top: 6px; }
+
+    /* CTA */
+    .cta-section { padding: 80px 20px; }
+
+    /* FOOTER */
+    .footer { padding: 24px 20px; }
+
+    /* セクション共通 見出し */
+    h2 { font-size: clamp(28px, 8vw, 44px) !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PROTO<span>COL</span></div>
+  <div class="nav-badge">調達支援可能額 Over ¥100M</div>
+  <a href="#contact" class="nav-cta">Contact Us</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-label">FUNDRAISING SUPPORT</div>
+    <h1 class="hero-title">
+      1億円以上の<br>
+      <span class="orange">大型調達を</span><br>
+      設計する
+    </h1>
+    <p class="hero-desc">
+      株式・融資・債権を活用した資金調達を一気通貫で支援。<br>
+      ヒアリングから最適な調達戦略設計、実行支援まで伴走します。
+    </p>
+    <a href="#contact" class="hero-cta">無料相談を予約</a>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">¥100M<span class="orange">+</span></div>
+        <div class="stat-label">Fundraising Support</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3</div>
+        <div class="stat-label">調達方法</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">End<span class="orange">-to-</span>End</div>
+        <div class="stat-label">戦略設計〜実行支援</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <div class="dashboard-label">資本戦略ダッシュボード</div>
+      <div style="margin-bottom: 4px;">
+        <div style="font-size:18px; font-weight:900; color:#fff; line-height:1.5;">スタートアップ（ミドルステージ以降）</div>
+        <div style="font-size:18px; font-weight:900; color:#fff; margin-top:4px;">中小・中堅企業（次の成長投資を検討中）</div>
+      </div>
+    </div>
+    <div class="tab-list">
+      <button class="tab-item active" onclick="switchTab('bond')">
+        <span class="tab-name">債権活用戦略</span>
+        <span class="tab-badge badge-green">キャッシュ最適化</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('debt-startup')">
+        <span class="tab-name">スタートアップデット</span>
+        <span class="tab-badge badge-purple">成長資金</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('equity')">
+        <span class="tab-name">株式調達</span>
+        <span class="tab-badge badge-orange">推奨</span>
+      </button>
+    </div>
+    <div class="divider"></div>
+
+    <!-- PANEL: 債権活用戦略 -->
+    <div id="panel-bond" class="panel active">
+      <div class="panel-header">
+        <div class="panel-title">債権活用戦略</div>
+        <div class="panel-service">PROTOCOL Deal Secondary</div>
+      </div>
+      <div class="panel-body">
+        <p class="panel-desc">保有する売掛債権・動産を活用した非希薄化ファイナンス。株式を渡さずに大型資金を調達できます。</p>
+        <p class="panel-meta">調達可能額: ¥100M〜 | 実行期間: 最短2週間</p>
+        <a href="#contact" class="panel-btn">PROTOCOL Deal Secondary について →</a>
+      </div>
+      <div class="panel-ai">
+        <div class="panel-ai-label">AIによる戦略提案</div>
+        <p class="panel-ai-text">債権活用で即時キャッシュを確保しながら、株式調達と並行して進めることで、事業成長を止めずに資本効率を最大化します。</p>
+      </div>
+    </div>
+
+    <!-- PANEL: スタートアップデット -->
+    <div id="panel-debt-startup" class="panel">
+      <div class="panel-header">
+        <div class="panel-title">スタートアップデット</div>
+        <div class="panel-service">PROTOCOL Startup Debt</div>
+      </div>
+      <div class="panel-body">
+        <p class="panel-desc">銀行・政府系金融機関・ノンバンクを活用したデットファイナンス。複数機関への同時打診で最大融資枠を確保します。</p>
+        <p class="panel-meta">調達可能額: ¥50M〜¥300M | 実行期間: 1〜3ヶ月</p>
+        <a href="#contact" class="panel-btn">PROTOCOL Startup Debt について →</a>
+      </div>
+      <div class="panel-ai">
+        <div class="panel-ai-label">AIによる戦略提案</div>
+        <p class="panel-ai-text">デットと株式を組み合わせた複合ファイナンスで、希薄化を最小限に抑えながら必要資金を確保。金利最適化と返済スケジュール設計まで一貫支援します。</p>
+      </div>
+    </div>
+
+    <!-- PANEL: 株式調達 -->
+    <div id="panel-equity" class="panel">
+      <div class="panel-header">
+        <div class="panel-title">株式調達</div>
+        <div class="panel-service">Fundrising PROTOCOL</div>
+      </div>
+      <div class="panel-body">
+        <p class="panel-desc">シリーズAラウンドで最適な株主構成を設計。投資家ネットワークと交渉支援により、短期間での資金調達を実現します。</p>
+        <p class="panel-meta">調達可能額: ¥100M〜¥500M | 実行期間: 2〜4ヶ月</p>
+        <a href="#contact" class="panel-btn">Funding PROTOCOL について →</a>
+      </div>
+      <div class="panel-ai">
+        <div class="panel-ai-label">AIによる戦略提案</div>
+        <p class="panel-ai-text">株式調達とスタートアップデットを組み合わせ、希薄化を抑えながら成長資金を最大化。投資家ネットワークと融資パートナーシップで短期実行を実現します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-item').forEach(function(btn) { btn.classList.remove('active'); });
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  var map = { bond: 0, 'debt-startup': 1, equity: 2 };
+  var tabs = document.querySelectorAll('.tab-item');
+  if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+  var panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+}
+</script>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="how-inner">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:32px;">
+      <div style="width:32px; height:2px; background:#f97316;"></div>
+      <span style="color:#f97316; font-size:12px; font-weight:700; letter-spacing:0.15em; font-family:'Inter',sans-serif;">HOW IT WORKS</span>
+    </div>
+    <h2 style="font-family:'Noto Sans JP',sans-serif; font-size:clamp(36px,5vw,60px); font-weight:900; color:#fff; line-height:1.15; letter-spacing:-0.01em; margin:0 0 24px;">成長フェーズに合わせた<br>最適な資金調達戦略</h2>
+    <p style="color:#999; font-size:15px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; max-width:560px; margin:0 0 72px;">事業モデル・キャッシュフロー・成長フェーズ・調達目的を分析し、最適な資本戦略を設計します。</p>
+    <div class="how-grid">
+      <div class="how-card" style="border:1px solid #2a2a2a;">
+        <div style="color:#f97316; font-size:12px; font-weight:700; letter-spacing:0.15em; font-family:'Inter',sans-serif; margin-bottom:24px;">01</div>
+        <h3 style="color:#fff; font-size:22px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 16px;">ヒアリング・分析</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">事業内容や成長フェーズ、必要資金を詳細に分析。最適な調達方法を提案します。</p>
+      </div>
+      <div class="how-card" style="border:1px solid #f97316;">
+        <div style="color:#f97316; font-size:12px; font-weight:700; letter-spacing:0.15em; font-family:'Inter',sans-serif; margin-bottom:24px;">02</div>
+        <h3 style="color:#fff; font-size:22px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 16px;">調達戦略設計</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">株式・融資・債権を組み合わせた最適な調達戦略を設計。投資家や融資パートナーとの交渉を支援します。</p>
+      </div>
+      <div class="how-card" style="border:1px solid #2a2a2a;">
+        <div style="color:#f97316; font-size:12px; font-weight:700; letter-spacing:0.15em; font-family:'Inter',sans-serif; margin-bottom:24px;">03</div>
+        <h3 style="color:#fff; font-size:22px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 16px;">実行支援</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">投資家・金融機関との調整を含め、実行まで伴走支援。完了まで一気通貫でサポートします。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY PROTOCOL -->
+<section class="why-section">
+  <div class="why-inner">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:32px;">
+      <div style="width:32px; height:2px; background:#f97316;"></div>
+      <span style="color:#f97316; font-size:12px; font-weight:700; letter-spacing:0.15em; font-family:'Inter',sans-serif;">WHY PROTOCOL</span>
+    </div>
+    <h2 style="font-family:'Noto Sans JP',sans-serif; font-size:clamp(36px,5vw,60px); font-weight:900; color:#fff; line-height:1.15; letter-spacing:-0.01em; margin:0 0 24px;">PROTOCOLが<br>選ばれる理由</h2>
+    <p style="color:#999; font-size:15px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; max-width:560px; margin:0 0 72px;">大型調達に特化した専門チームが、最適な資本戦略を設計・実行します。</p>
+    <div class="why-grid">
+      <div class="why-card">
+        <div style="width:48px; height:48px; background:rgba(249,115,22,0.15); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3 style="color:#fff; font-size:20px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 14px;">複合ファイナンス設計</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">株式・融資・債権を組み合わせた最適な資本戦略。希薄化を抑えながら最大の成長資金を調達できます。</p>
+      </div>
+      <div class="why-card">
+        <div style="width:48px; height:48px; background:rgba(249,115,22,0.15); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 style="color:#fff; font-size:20px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 14px;">一気通貫サポート</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">戦略設計から投資家交渉、契約締結まで、全プロセスをワンストップでサポートします。</p>
+      </div>
+      <div class="why-card">
+        <div style="width:48px; height:48px; background:rgba(249,115,22,0.15); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 style="color:#fff; font-size:20px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 14px;">スピード実行</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">国内最大級の投資家・金融機関ネットワークにより、最短2ヶ月での資金調達を実現します。</p>
+      </div>
+      <div class="why-card">
+        <div style="width:48px; height:48px; background:rgba(249,115,22,0.15); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h3 style="color:#fff; font-size:20px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0 0 14px;">最適な戦略設計</h3>
+        <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">AI分析による事業モデル評価と、経験豊富なコンサルタントの戦略設計で確実な成功を支援します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE PROCESS -->
+<section id="process" class="process-section">
+  <div class="process-inner">
+    <div style="text-align:center; margin-bottom:80px;">
+      <span style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.25); color:#f97316; font-size:11px; font-weight:700; letter-spacing:0.15em; padding:6px 20px; border-radius:999px; font-family:'Inter',sans-serif; text-transform:uppercase;">The Process</span>
+      <h2 style="font-family:'Noto Sans JP',sans-serif; font-size:clamp(32px,5vw,56px); font-weight:900; color:#fff; margin:24px 0 16px; line-height:1.15; letter-spacing:-0.01em;">サービスの流れ</h2>
+      <p style="color:#888; font-size:15px; font-family:'Noto Sans JP',sans-serif; line-height:1.8; margin:0;">相談から実行完了まで、完全伴走でサポートします。</p>
+    </div>
+
+    <div style="position:relative; padding-left:16px;">
+      <div style="position:absolute; left:31px; top:32px; bottom:32px; width:2px; background:linear-gradient(to bottom,#f97316,rgba(249,115,22,0.1)); border-radius:2px;"></div>
+
+      <!-- STEP 01 -->
+      <div class="process-step">
+        <div class="step-circle-orange">
+          <span style="color:#fff; font-size:13px; font-weight:900; font-family:'Inter',sans-serif;">01</span>
+        </div>
+        <div class="step-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="color:#fff; font-size:19px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0;">無料相談</h3>
+            <span style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.25); color:#f97316; font-size:11px; font-weight:700; padding:3px 14px; border-radius:999px; font-family:'Inter',sans-serif;">Day 1</span>
+          </div>
+          <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">現在の事業フェーズ・資金計画・調達目的をお聞きします。最適なアプローチの方向性をその場でお伝えします。</p>
+        </div>
+      </div>
+
+      <!-- STEP 02 -->
+      <div class="process-step">
+        <div class="step-circle-border">
+          <span style="color:#f97316; font-size:13px; font-weight:900; font-family:'Inter',sans-serif;">02</span>
+        </div>
+        <div class="step-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="color:#fff; font-size:19px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0;">詳細ヒアリング</h3>
+            <span style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.25); color:#f97316; font-size:11px; font-weight:700; padding:3px 14px; border-radius:999px; font-family:'Inter',sans-serif;">Week 1〜2</span>
+          </div>
+          <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">財務データ・事業計画・KPI・経営状況を詳細にヒアリング。事業の強みと課題を深く理解した上で、次のフェーズへ進みます。</p>
+        </div>
+      </div>
+
+      <!-- STEP 03 -->
+      <div class="process-step">
+        <div class="step-circle-border">
+          <span style="color:#f97316; font-size:13px; font-weight:900; font-family:'Inter',sans-serif;">03</span>
+        </div>
+        <div class="step-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="color:#fff; font-size:19px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0;">ストラクチャーの設計</h3>
+            <span style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.25); color:#f97316; font-size:11px; font-weight:700; padding:3px 14px; border-radius:999px; font-family:'Inter',sans-serif;">Week 2〜4</span>
+          </div>
+          <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">調達規模・スキーム・スケジュールを設計。株式・デット・債権の最適な組み合わせを明示した戦略書を提出します。</p>
+        </div>
+      </div>
+
+      <!-- STEP 04 -->
+      <div class="process-step">
+        <div class="step-circle-close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="step-body-highlight">
+          <div style="position:absolute; top:0; right:0; width:200px; height:200px; background:radial-gradient(ellipse,rgba(249,115,22,0.08) 0%,transparent 70%); pointer-events:none;"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="color:#fff; font-size:19px; font-weight:800; font-family:'Noto Sans JP',sans-serif; margin:0;">実行支援</h3>
+            <span style="background:#f97316; color:#fff; font-size:11px; font-weight:700; padding:3px 14px; border-radius:999px; font-family:'Inter',sans-serif; box-shadow:0 0 12px rgba(249,115,22,0.4);">CLOSE</span>
+          </div>
+          <p style="color:#888; font-size:14px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0;">設計したストラクチャーに基づき、関係者との調整・契約締結・資金実行まで完全伴走。完了後のキャピタルアロケーション相談にも対応します。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" class="cta-section">
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:600px; height:300px; background:radial-gradient(ellipse,rgba(249,115,22,0.12) 0%,transparent 70%); pointer-events:none;"></div>
+  <div style="position:relative; z-index:1;">
+    <h2 style="font-family:'Noto Sans JP',sans-serif; font-size:clamp(40px,6vw,72px); font-weight:900; color:#fff; line-height:1.15; letter-spacing:-0.01em; margin:0 0 28px;">大型調達を<br>設計しよう</h2>
+    <p style="color:#999; font-size:16px; line-height:1.8; font-family:'Noto Sans JP',sans-serif; margin:0 0 48px;">1億円以上の資金調達なら、複合ファイナンスと一気通貫サポートで確実な成功を実現します。</p>
+    <a href="#" style="display:inline-block; background:#f97316; color:#fff; font-size:16px; font-weight:700; font-family:'Noto Sans JP',sans-serif; padding:20px 56px; border-radius:8px; text-decoration:none; letter-spacing:0.05em; box-shadow:0 0 40px rgba(249,115,22,0.35); transition:all .2s;">無料相談を予約する →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p style="color:#555; font-size:13px; font-family:'Inter',sans-serif; margin:0;">© 2024 PROTOCOL. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
